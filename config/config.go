@@ -8,7 +8,13 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-type Config struct{}
+type Config struct {
+	Logger logger `yaml:"logger"`
+}
+
+type logger struct {
+	Level string `yaml:"level"`
+}
 
 func Load(path string) (*Config, error) {
 	file, err := os.ReadFile(path)
