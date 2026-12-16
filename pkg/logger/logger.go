@@ -4,7 +4,7 @@ package logger
 import (
 	"io"
 	"os"
-	"time"
+	"strings"
 
 	"github.com/rs/zerolog"
 )
@@ -25,41 +25,36 @@ type logger struct {
 }
 
 func New(opts ...option) Interface {
-	log := &logger{
-		log: nil,
-
+	l := &logger{
 		level:  "info",
 		output: os.Stdout,
 	}
 
 	for _, opt := range opts {
-		opt(log)
+		opt(l)
 	}
 
-	var level zerolog.Level
-	switch log.level {
-	case "debug":
-		level = zerolog.DebugLevel
-	case "info":
-		level = zerolog.InfoLevel
-	case "warn":
-		level = zerolog.WarnLevel
-	case "error":
-		level = zerolog.ErrorLevel
-	default:
+	level, err := zerolog.ParseLevel(strings.ToLower(l.level))
+	if err != nil || level == zerolog.NoLevel {
 		level = zerolog.InfoLevel
 	}
 
-	zerolog.SetGlobalLevel(level)
-	zerolog.TimeFieldFormat = time.RFC3339
+	zlog := zerolog.New(l.output).Level(level).With().Timestamp().Logger()
+	l.log = &zlog
 
-	zlog := zerolog.New(log.output).With().Timestamp().Logger()
-
-	return &logger{log: &zlog}
+	return l
 }
 
-func (l *logger) Debug(format string, a ...any) { l.log.Debug().Msgf(format, a...) }
-func (l *logger) Info(format string, a ...any)  { l.log.Info().Msgf(format, a...) }
-func (l *logger) Warn(format string, a ...any)  { l.log.Warn().Msgf(format, a...) }
-func (l *logger) Error(format string, a ...any) { l.log.Error().Msgf(format, a...) }
-func (l *logger) Fatal(format string, a ...any) { l.log.Fatal().Msgf(format, a...) }
+func (l *logger) Debug(format string, a ...any) { l.msg(zerolog.DebugLevel, format, a...) }
+func (l *logger) Info(format string, a ...any)  { l.msg(zerolog.InfoLevel, format, a...) }
+func (l *logger) Warn(format string, a ...any)  { l.msg(zerolog.WarnLevel, format, a...) }
+func (l *logger) Error(format string, a ...any) { l.msg(zerolog.ErrorLevel, format, a...) }
+func (l *logger) Fatal(format string, a ...any) { l.msg(zerolog.FatalLevel, format, a...) }
+
+func (l *logger) msg(level zerolog.Level, format string, a ...any) {
+	if len(a) == 0 {
+		l.log.WithLevel(level).Msg(format)
+	} else {
+		l.log.WithLevel(level).Msgf(format, a...)
+	}
+}
