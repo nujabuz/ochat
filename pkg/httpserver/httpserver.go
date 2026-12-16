@@ -34,7 +34,7 @@ const (
 	defaultHost = "127.0.0.1"
 	defaultPort = "8888"
 
-	defaultTimeout = 300 // seconds
+	defaultTimeout = 30 // seconds
 )
 
 func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Server {
@@ -75,20 +75,21 @@ func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Serve
 }
 
 func (s *Server) Start() {
-	s.log.Debug("httpserver - Start - http server listen to host='%s' port='%s' using s.eg.Go")
+	addr := net.JoinHostPort(s.host, s.port)
+
+	s.log.Debug("httpserver - Start - listening on %s", addr)
 	s.eg.Go(func() error {
-		if err := s.app.Listen(net.JoinHostPort(s.host, s.port)); err != nil {
+		defer close(s.notify)
+
+		if err := s.app.Listen(addr); err != nil {
 			s.notify <- err
-
-			close(s.notify)
-
 			return err
 		}
 
 		return nil
 	})
 
-	s.log.Info("httpserver - Start - Started http server")
+	s.log.Info("httpserver - Start - Starting http server")
 }
 
 func (s *Server) Shutdown() error {
@@ -96,7 +97,7 @@ func (s *Server) Shutdown() error {
 
 	s.log.Debug("httpserver - Shutdown - Shutdown with timeout=%d seconds", s.timeout)
 	if err := s.app.ShutdownWithTimeout(time.Duration(s.timeout) * time.Second); err != nil {
-		s.log.Error("httpserver - Shutdown - a.app.ShutdownWithTimeout: %v", err)
+		s.log.Error("httpserver - Shutdown - s.app.ShutdownWithTimeout: %v", err)
 
 		shutdownErrors = append(shutdownErrors, err)
 	}
