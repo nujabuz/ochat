@@ -24,7 +24,7 @@ type logger struct {
 	output io.Writer
 }
 
-func New(opts ...option) Interface {
+func New(opts ...Option) Interface {
 	l := &logger{
 		level:  "info",
 		output: os.Stdout,
