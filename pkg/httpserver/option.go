@@ -13,3 +13,7 @@ func SetHost(host string) Option {
 func SetPort(port string) Option {
 	return func(s *Server) { s.port = port }
 }
+
+func SetTimeout(second int) Option {
+	return func(s *Server) { s.timeout = second }
+}
