@@ -9,6 +9,7 @@ import (
 
 	"github.com/nujabuz/ochat/config"
 	"github.com/nujabuz/ochat/pkg/database"
+	"github.com/nujabuz/ochat/pkg/httpserver"
 	"github.com/nujabuz/ochat/pkg/logger"
 )
 
@@ -34,14 +35,29 @@ func Run(cfg *config.Config) {
 
 	db.Connect()
 
+	httpServer := httpserver.New(log,
+		httpserver.SetAppName(cfg.App.Name),
+		httpserver.SetHost(cfg.HTTPServer.Host),
+		httpserver.SetPort(cfg.HTTPServer.Port),
+		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
+	)
+
+	httpServer.Start()
+
 	select {
 	case <-ctx.Done():
 		log.Error("app - Run - SignalContext.Notify: %v", context.Cause(ctx))
 	case err = <-db.Notify():
 		log.Error("app - Run - database.Notify: %v", err)
+	case err = <-httpServer.Notify():
+		log.Error("app - Run - httpserver.Notify: %v", err)
+	}
+
+	if err := httpServer.Shutdown(); err != nil {
+		log.Error("app - Run - httpserver.Shutdown: %v", err)
 	}
 
 	if err := db.Disconnect(); err != nil {
-		log.Error("app - Run - db.Disconnect: %v", err)
+		log.Error("app - Run - database.Disconnect: %v", err)
 	}
 }

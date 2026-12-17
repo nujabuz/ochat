@@ -9,8 +9,15 @@ import (
 )
 
 type Config struct {
-	Logger   logger   `yaml:"logger"`
-	Database database `yaml:"database"`
+	Logger     logger     `yaml:"logger"`
+	Database   database   `yaml:"database"`
+	HTTPServer httpserver `yaml:"httpserver"`
+	App        app        `yaml:"app"`
+}
+
+type app struct {
+	Name    string `yaml:"name"`
+	Version string `yaml:"version"`
 }
 
 type logger struct {
@@ -25,6 +32,12 @@ type database struct {
 	OpenConn     int    `yaml:"openConn"`
 	IdleTimeConn int    `yaml:"idleTimeConn"`
 	LifetimeConn int    `yaml:"lifetimeConn"`
+}
+
+type httpserver struct {
+	Host            string `yaml:"host"`
+	Port            string `yaml:"port"`
+	ShutdownTimeout int    `yaml:"shutdownTimeout"`
 }
 
 func Load(path string) (*Config, error) {

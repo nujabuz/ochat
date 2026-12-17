@@ -66,7 +66,7 @@ func (s *Server) Start() {
 	addr := net.JoinHostPort(s.host, s.port)
 
 	s.eg.Go(func() error {
-		if err := s.App.Listen(addr); err != nil {
+		if err := s.App.Listen(addr, fiber.ListenConfig{DisableStartupMessage: true}); err != nil {
 			s.notify <- err
 			close(s.notify)
 			return err

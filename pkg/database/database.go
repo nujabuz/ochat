@@ -78,6 +78,7 @@ func (s *Server) Connect() {
 
 			err = s.DB.PingContext(s.ctx)
 			if err == nil {
+				s.log.Info("database - Connect - Database connected")
 				return nil
 			}
 
