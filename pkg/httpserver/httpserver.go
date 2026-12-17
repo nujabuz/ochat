@@ -24,19 +24,17 @@ type Server struct {
 	timeout int
 
 	eg     *errgroup.Group
-	ctx    context.Context
 	notify chan error
 }
 
 func New(log logger.Interface, opts ...Option) *Server {
-	eg, ctx := errgroup.WithContext(context.Background())
+	eg, _ := errgroup.WithContext(context.Background())
 	eg.SetLimit(1)
 
 	s := &Server{
 		log: log,
 
 		eg:     eg,
-		ctx:    ctx,
 		notify: make(chan error, 1),
 	}
 
