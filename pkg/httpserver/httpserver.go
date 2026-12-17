@@ -16,7 +16,7 @@ import (
 type Server struct {
 	log logger.Interface
 
-	app *fiber.App
+	App *fiber.App
 
 	name string
 	host string
@@ -69,7 +69,7 @@ func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Serve
 		StrictRouting: true,
 	})
 
-	s.app = app
+	s.App = app
 
 	return s
 }
@@ -77,11 +77,10 @@ func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Serve
 func (s *Server) Start() {
 	addr := net.JoinHostPort(s.host, s.port)
 
-	s.log.Debug("httpserver - Start - listening on %s", addr)
 	s.eg.Go(func() error {
 		defer close(s.notify)
 
-		if err := s.app.Listen(addr); err != nil {
+		if err := s.App.Listen(addr); err != nil {
 			s.notify <- err
 			return err
 		}
@@ -95,14 +94,13 @@ func (s *Server) Start() {
 func (s *Server) Shutdown() error {
 	var shutdownErrors []error
 
-	s.log.Debug("httpserver - Shutdown - Shutdown with timeout=%d seconds", s.timeout)
-	if err := s.app.ShutdownWithTimeout(time.Duration(s.timeout) * time.Second); err != nil {
+	s.log.Info("httpserver - Shutdown - Shutting down http server")
+	if err := s.App.ShutdownWithTimeout(time.Duration(s.timeout) * time.Second); err != nil {
 		s.log.Error("httpserver - Shutdown - s.app.ShutdownWithTimeout: %v", err)
 
 		shutdownErrors = append(shutdownErrors, err)
 	}
 
-	s.log.Debug("httpserver - Shutdown - Shutdown with s.eg.Wait")
 	if err := s.eg.Wait(); err != nil {
 		s.log.Error("httpserver - Shutdown - s.eg.Wait: %v", err)
 
