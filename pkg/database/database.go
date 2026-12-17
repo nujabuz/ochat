@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -32,21 +33,11 @@ type Server struct {
 }
 
 func New(log logger.Interface, opts ...Option) (*Server, error) {
-	eg, ctx := errgroup.WithContext(context.Background())
-
-	s := &Server{
-		log: log,
-
-		ctx:    ctx,
-		eg:     eg,
-		notify: make(chan error, 1),
-	}
-
+	s := &Server{log: log}
 	for _, opt := range opts {
 		opt(s)
 	}
 
-	log.Debug("database - New - s.url = %s", s.url)
 	log.Debug("database - New - s.retries = %d", s.retries)
 	log.Debug("database - New - s.retryDelay = %d", s.retryDelay)
 
@@ -57,8 +48,6 @@ func New(log logger.Interface, opts ...Option) (*Server, error) {
 
 	db, err := sql.Open("pgx", s.url)
 	if err != nil {
-		_ = db.Close()
-
 		log.Error("database - New - sql.Open: %v", err)
 
 		return nil, err
@@ -69,14 +58,16 @@ func New(log logger.Interface, opts ...Option) (*Server, error) {
 	db.SetConnMaxLifetime(time.Duration(s.lifetime) * time.Second)
 	db.SetConnMaxIdleTime(time.Duration(s.idletime) * time.Second)
 
-	return nil, nil
+	s.DB = db
+
+	s.eg, s.ctx = errgroup.WithContext(context.Background())
+
+	return s, nil
 }
 
 func (s *Server) Connect() {
 	s.eg.Go(func() error {
-		defer close(s.notify)
-
-		var err error
+		err := fmt.Errorf("database - Connect - s.retries must more than 0: retries = %d", s.retries)
 
 		for s.retries > 0 {
 			s.retries--
@@ -87,10 +78,11 @@ func (s *Server) Connect() {
 				return nil
 			}
 
-			time.Sleep(time.Duration(s.retryDelay))
+			time.Sleep(time.Duration(s.retryDelay) * time.Second)
 		}
 
 		s.notify <- err
+		close(s.notify)
 
 		return err
 	})

@@ -79,10 +79,9 @@ func (s *Server) Start() {
 
 	s.log.Debug("httpserver - Start - listening on %s", addr)
 	s.eg.Go(func() error {
-		defer close(s.notify)
-
 		if err := s.app.Listen(addr); err != nil {
 			s.notify <- err
+			close(s.notify)
 			return err
 		}
 
