@@ -18,10 +18,9 @@ type Server struct {
 
 	App *fiber.App
 
-	name string
-	host string
-	port string
-
+	name    string
+	host    string
+	port    string
 	timeout int
 
 	eg     *errgroup.Group
@@ -29,26 +28,12 @@ type Server struct {
 	notify chan error
 }
 
-const (
-	defaultName = "ochat"
-	defaultHost = "127.0.0.1"
-	defaultPort = "8888"
-
-	defaultTimeout = 30 // seconds
-)
-
-func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Server {
-	eg, ctx := errgroup.WithContext(parentCtx)
+func New(log logger.Interface, opts ...Option) *Server {
+	eg, ctx := errgroup.WithContext(context.Background())
 	eg.SetLimit(1)
 
 	s := &Server{
 		log: log,
-
-		name: defaultName,
-		host: defaultHost,
-		port: defaultPort,
-
-		timeout: defaultTimeout,
 
 		eg:     eg,
 		ctx:    ctx,
@@ -58,6 +43,11 @@ func New(parentCtx context.Context, log logger.Interface, opts ...Option) *Serve
 	for _, opt := range opts {
 		opt(s)
 	}
+
+	log.Debug("httpserver - New - s.name = %s", s.name)
+	log.Debug("httpserver - New - s.host = %s", s.host)
+	log.Debug("httpserver - New - s.port = %s", s.port)
+	log.Debug("httpserver - New - s.timeout = %d", s.timeout)
 
 	app := fiber.New(fiber.Config{
 		AppName: s.name,
