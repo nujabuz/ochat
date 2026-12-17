@@ -66,10 +66,9 @@ func (s *Server) Start() {
 	addr := net.JoinHostPort(s.host, s.port)
 
 	s.eg.Go(func() error {
-		defer close(s.notify)
-
-		if err := s.App.Listen(addr); err != nil {
+		if err := s.app.Listen(addr); err != nil {
 			s.notify <- err
+			close(s.notify)
 			return err
 		}
 
