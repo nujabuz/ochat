@@ -9,11 +9,22 @@ import (
 )
 
 type Config struct {
-	Logger logger `yaml:"logger"`
+	Logger   logger   `yaml:"logger"`
+	Database database `yaml:"database"`
 }
 
 type logger struct {
 	Level string `yaml:"level"`
+}
+
+type database struct {
+	URL          string `yaml:"url"`
+	Retries      int    `yaml:"retries"`
+	RetryDelay   int    `yaml:"retryDelay"`
+	IdleConn     int    `yaml:"idleConn"`
+	OpenConn     int    `yaml:"openConn"`
+	IdleTimeConn int    `yaml:"idleTimeConn"`
+	LifetimeConn int    `yaml:"lifetimeConn"`
 }
 
 func Load(path string) (*Config, error) {

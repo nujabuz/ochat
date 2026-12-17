@@ -1,2 +1,11 @@
 logger:
   level: "debug"
+
+database:
+  url: "url"
+  retries: 3
+  retryDelay: 2
+  idleConn: 100
+  openConn: 100
+  idleTimeConn: 30
+  lifetimeConn: 300

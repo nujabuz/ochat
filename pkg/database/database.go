@@ -33,7 +33,10 @@ type Server struct {
 }
 
 func New(log logger.Interface, opts ...Option) (*Server, error) {
-	s := &Server{log: log}
+	s := &Server{
+		log:    log,
+		notify: make(chan error, 1),
+	}
 	for _, opt := range opts {
 		opt(s)
 	}
@@ -98,6 +101,8 @@ func (s *Server) Disconnect() error {
 	if err := s.eg.Wait(); err != nil {
 		disconnectErrors = append(disconnectErrors, err)
 	}
+
+	s.log.Info("database - Disconnect - Database disconnected")
 
 	return errors.Join(disconnectErrors...)
 }
