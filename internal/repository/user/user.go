@@ -41,7 +41,7 @@ func (repo *userRepository) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-func (repo *userRepository) GetByID(ctx context.Context, id int64) (entity.User, error) {
+func (repo *userRepository) GetByID(ctx context.Context, id int64) (*entity.User, error) {
 	query := "SELECT id, username, password, created_at FROM users WHERE id = $1"
 
 	var user entity.User
@@ -50,13 +50,13 @@ func (repo *userRepository) GetByID(ctx context.Context, id int64) (entity.User,
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return entity.User{}, err
+		return nil, err
 	}
 
-	return user, nil
+	return &user, nil
 }
 
-func (repo *userRepository) GetByUsername(ctx context.Context, username string) (entity.User, error) {
+func (repo *userRepository) GetByUsername(ctx context.Context, username string) (*entity.User, error) {
 	query := "SELECT id, username, password, created_at FROM users WHERE username = $1"
 
 	var user entity.User
@@ -65,8 +65,8 @@ func (repo *userRepository) GetByUsername(ctx context.Context, username string) 
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return entity.User{}, err
+		return nil, err
 	}
 
-	return user, nil
+	return &user, nil
 }
