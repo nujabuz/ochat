@@ -21,16 +21,16 @@ func NewMessageRepository(db *sql.DB) repository.Message {
 func (repo *messageRepository) Store(ctx context.Context, msg *entity.Message) error {
 	query := "INSERT INTO messages (room_id, sender_id, message, created_at, is_updated) VALUES ($1, $2, $3, $4, $5)"
 
-	_, err := repo.db.ExecContext(ctx, query, msg.RoomID, msg.SenderID, msg.CreatedAt, msg.IsUpdated)
+	_, err := repo.db.ExecContext(ctx, query, msg.RoomID, msg.SenderID, msg.Message, msg.CreatedAt, msg.IsUpdated)
 	if err != nil {
-		return fmt.Errorf("message mepository - Store - ExecContext: %w", err)
+		return fmt.Errorf("message repository - Store - ExecContext: %w", err)
 	}
 
 	return nil
 }
 
 func (repo *messageRepository) GetByRoomID(ctx context.Context, roomID int64) ([]entity.Message, error) {
-	query := "SELECT id, room_id, sender_id, message, created_at, is_updated FROM messages WHERE room_id = $1 ORDER BY "
+	query := "SELECT id, room_id, sender_id, message, created_at, is_updated FROM messages WHERE room_id = $1 ORDER BY created_at DESC"
 
 	rows, err := repo.db.QueryContext(ctx, query, roomID)
 	if err != nil {
