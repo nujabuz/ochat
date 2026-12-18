@@ -52,7 +52,7 @@ func Run(cfg *config.Config) {
 		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
 
-	restapi.NewRouter(httpServer.App, userUseCase)
+	restapi.NewRouter(log, httpServer.App, userUseCase)
 
 	httpServer.Start()
 
