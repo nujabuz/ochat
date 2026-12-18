@@ -8,6 +8,9 @@ import (
 	"syscall"
 
 	"github.com/nujabuz/ochat/config"
+	"github.com/nujabuz/ochat/internal/controller/restapi"
+	userrepository "github.com/nujabuz/ochat/internal/repository/user"
+	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
 	"github.com/nujabuz/ochat/pkg/logger"
@@ -35,12 +38,18 @@ func Run(cfg *config.Config) {
 
 	db.Connect()
 
+	userRepository := userrepository.NewUserRepository(db.DB)
+
+	userUseCase := userusecase.NewUserUseCase(userRepository)
+
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),
 		httpserver.SetHost(cfg.HTTPServer.Host),
 		httpserver.SetPort(cfg.HTTPServer.Port),
 		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
+
+	restapi.NewRouter(httpServer.App, userUseCase)
 
 	httpServer.Start()
 

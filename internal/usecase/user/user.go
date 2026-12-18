@@ -46,14 +46,6 @@ func (uc *userUseCase) Register(ctx context.Context, username string, password s
 		return entity.ErrUserAlreadyExists
 	}
 
-	if len(password) < 8 || len(password) > 24 {
-		return entity.ErrInvalidPassword
-	}
-
-	if len(username) < 3 || len(username) > 16 {
-		return entity.ErrInvalidUsername
-	}
-
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return err
