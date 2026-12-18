@@ -13,3 +13,8 @@ type User interface {
 	GetUserByUsername(ctx context.Context, username string) (*entity.User, error)
 	GetUserByID(ctx context.Context, id int64) (*entity.User, error)
 }
+
+type Message interface {
+	Store(ctx context.Context, roomID int64, senderID int64, msg string) error
+	GetByRoomID(ctx context.Context, roomID int64) ([]entity.Message, error)
+}
