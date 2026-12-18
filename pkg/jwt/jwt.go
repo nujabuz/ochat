@@ -3,6 +3,7 @@ package jwt
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 
 	jwtlib "github.com/golang-jwt/jwt/v5"
@@ -30,7 +31,7 @@ func New(issuer string, secret string, duration int) Interface {
 func (m *Manager) GenerateToken(userID int64) (string, error) {
 	token := jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, jwtlib.RegisteredClaims{
 		Issuer:    m.issuer,
-		Subject:   string(userID),
+		Subject:   strconv.FormatInt(userID, 10),
 		ExpiresAt: jwtlib.NewNumericDate(time.Now().Add(time.Duration(m.duration) * time.Second)),
 	})
 
