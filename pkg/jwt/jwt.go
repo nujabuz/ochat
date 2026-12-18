@@ -32,6 +32,7 @@ func (m *Manager) GenerateToken(userID int64) (string, error) {
 	token := jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, jwtlib.RegisteredClaims{
 		Issuer:    m.issuer,
 		Subject:   strconv.FormatInt(userID, 10),
+		IssuedAt:  jwtlib.NewNumericDate(time.Now()),
 		ExpiresAt: jwtlib.NewNumericDate(time.Now().Add(time.Duration(m.duration) * time.Second)),
 	})
 
@@ -49,6 +50,7 @@ func (m *Manager) ParseToken(tokenString string) (string, error) {
 	},
 		jwtlib.WithIssuer(m.issuer),
 		jwtlib.WithExpirationRequired(),
+		jwtlib.WithIssuedAt(),
 		jwtlib.WithValidMethods([]string{"HS256"}),
 	)
 	if err != nil {
