@@ -43,7 +43,7 @@ func Run(cfg *config.Config) {
 
 	userRepository := userrepository.NewUserRepository(db.DB)
 
-	userUseCase := userusecase.NewUserUseCase(userRepository)
+	userUseCase := userusecase.NewUserUseCase(userRepository, jwtManager)
 
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),
