@@ -22,7 +22,7 @@ func NewUserRepository(db *sql.DB) repository.User {
 func (repo *userRepository) Store(ctx context.Context, user *entity.User) error {
 	query := "INSERT INTO users (username, password, created_at) VALUES ($1, $2, $3)"
 
-	_, err := repo.db.Exec(query, user.Username, user.Password, user.CreatedAt)
+	_, err := repo.db.ExecContext(ctx, query, user.Username, user.Password, user.CreatedAt)
 	if err != nil {
 		return fmt.Errorf("UserRepository - Store - repo.db.Exec: %w", err)
 	}
@@ -33,7 +33,7 @@ func (repo *userRepository) Store(ctx context.Context, user *entity.User) error 
 func (repo *userRepository) Delete(ctx context.Context, id int64) error {
 	query := "DELETE FROM users WHERE id = $1"
 
-	_, err := repo.db.Exec(query, id)
+	_, err := repo.db.ExecContext(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("UserRepository - Delete - repo.db.Exec: %w", err)
 	}
@@ -46,7 +46,7 @@ func (repo *userRepository) GetByID(ctx context.Context, id int64) (*entity.User
 
 	var user entity.User
 
-	row := repo.db.QueryRow(query, id)
+	row := repo.db.QueryRowContext(ctx, query, id)
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
 	if errors.Is(err, sql.ErrNoRows) {
@@ -65,7 +65,7 @@ func (repo *userRepository) GetByUsername(ctx context.Context, username string) 
 
 	var user entity.User
 
-	row := repo.db.QueryRow(query, username)
+	row := repo.db.QueryRowContext(ctx, query, username)
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
 	if errors.Is(err, sql.ErrNoRows) {
