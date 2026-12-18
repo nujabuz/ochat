@@ -8,15 +8,17 @@ import (
 	"github.com/nujabuz/ochat/internal/entity"
 	"github.com/nujabuz/ochat/internal/repository"
 	"github.com/nujabuz/ochat/internal/usecase"
+	"github.com/nujabuz/ochat/pkg/jwt"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type userUseCase struct {
 	repo repository.User
+	jwt  jwt.Interface
 }
 
-func NewUserUseCase(repo repository.User) usecase.User {
-	return &userUseCase{repo: repo}
+func NewUserUseCase(repo repository.User, jwt jwt.Interface) usecase.User {
+	return &userUseCase{repo: repo, jwt: jwt}
 }
 
 func (uc *userUseCase) Login(ctx context.Context, username string, password string) (string, error) {

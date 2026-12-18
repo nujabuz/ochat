@@ -1,0 +1,63 @@
+// Package jwt
+package jwt
+
+import (
+	"fmt"
+	"time"
+
+	jwtlib "github.com/golang-jwt/jwt/v5"
+)
+
+type Interface interface {
+	GenerateToken(userID int64) (string, error)
+	ParseToken(tokenString string) (string, error)
+}
+
+type Manager struct {
+	issuer   string
+	secret   string
+	duration int // seconds
+}
+
+func New(issuer string, secret string, duration int) Interface {
+	return &Manager{
+		issuer:   issuer,
+		secret:   secret,
+		duration: duration,
+	}
+}
+
+func (m *Manager) GenerateToken(userID int64) (string, error) {
+	token := jwtlib.NewWithClaims(jwtlib.SigningMethodHS256, jwtlib.RegisteredClaims{
+		Issuer:    m.issuer,
+		Subject:   string(userID),
+		ExpiresAt: jwtlib.NewNumericDate(time.Now().Add(time.Duration(m.duration) * time.Second)),
+	})
+
+	signedToken, err := token.SignedString([]byte(m.secret))
+	if err != nil {
+		return "", fmt.Errorf("jwt - GenerateToken - token.SignedString: %w", err)
+	}
+
+	return signedToken, nil
+}
+
+func (m *Manager) ParseToken(tokenString string) (string, error) {
+	token, err := jwtlib.Parse(tokenString, func(token *jwtlib.Token) (any, error) {
+		return []byte(m.secret), nil
+	},
+		jwtlib.WithIssuer(m.issuer),
+		jwtlib.WithExpirationRequired(),
+		jwtlib.WithValidMethods([]string{"HS256"}),
+	)
+	if err != nil {
+		return "", fmt.Errorf("jwt - ParseToken - jwtlib.Parse: %w", err)
+	}
+
+	sub, err := token.Claims.GetSubject()
+	if err != nil {
+		return "", fmt.Errorf("jwt - ParseToken - token.Claims.GetSubject: %w", err)
+	}
+
+	return sub, nil
+}

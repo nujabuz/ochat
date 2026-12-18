@@ -13,6 +13,7 @@ import (
 	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
+	"github.com/nujabuz/ochat/pkg/jwt"
 	"github.com/nujabuz/ochat/pkg/logger"
 )
 
@@ -37,6 +38,8 @@ func Run(cfg *config.Config) {
 	}
 
 	db.Connect()
+
+	jwtManager := jwt.New(cfg.App.Name, cfg.JWT.Secret, cfg.JWT.Duration)
 
 	userRepository := userrepository.NewUserRepository(db.DB)
 

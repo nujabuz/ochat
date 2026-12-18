@@ -13,6 +13,7 @@ type Config struct {
 	Database   database   `yaml:"database"`
 	HTTPServer httpserver `yaml:"httpserver"`
 	App        app        `yaml:"app"`
+	JWT        jwt        `yaml:"jwt"`
 }
 
 type app struct {
@@ -38,6 +39,11 @@ type httpserver struct {
 	Host            string `yaml:"host"`
 	Port            string `yaml:"port"`
 	ShutdownTimeout int    `yaml:"shutdownTimeout"`
+}
+
+type jwt struct {
+	Secret   string `yaml:"secret"`
+	Duration int    `yaml:"duration"`
 }
 
 func Load(path string) (*Config, error) {
