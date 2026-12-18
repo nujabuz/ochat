@@ -9,6 +9,7 @@ import (
 
 	"github.com/nujabuz/ochat/config"
 	"github.com/nujabuz/ochat/internal/controller/restapi"
+	"github.com/nujabuz/ochat/internal/controller/websocket"
 	userrepository "github.com/nujabuz/ochat/internal/repository/user"
 	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
@@ -53,6 +54,7 @@ func Run(cfg *config.Config) {
 	)
 
 	restapi.NewRouter(log, httpServer.App, userUseCase)
+	websocket.NewHub(log, httpServer.App)
 
 	httpServer.Start()
 
