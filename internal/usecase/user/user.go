@@ -35,7 +35,12 @@ func (uc *userUseCase) Login(ctx context.Context, username string, password stri
 		return "", entity.ErrUnauthorized
 	}
 
-	return "", nil
+	token, err := uc.jwt.GenerateToken(user.ID)
+	if err != nil {
+		return "", err
+	}
+
+	return token, nil
 }
 
 func (uc *userUseCase) Register(ctx context.Context, username string, password string) error {
