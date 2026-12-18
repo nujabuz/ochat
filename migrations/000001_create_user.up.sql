@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
   username CHAR(18) NOT NULL UNIQUE,
-  password CHAR(72) NOT NULL,
+  password TEXT NOT NULL,
   
   created_at TIMESTAMPTZ NOT NULL
 );
