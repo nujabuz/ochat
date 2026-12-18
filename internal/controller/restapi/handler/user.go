@@ -18,7 +18,7 @@ func (h *handler) UserLogin(ctx fiber.Ctx) error {
 
 	token, err := h.userUseCase.Login(ctx, req.Username, req.Password)
 	if err != nil {
-		s, err := response.ErrorUseCase(err)
+		s, err := h.ErrorUseCase(err)
 		return response.ResponseFailed(ctx, s, err)
 	}
 
@@ -36,7 +36,7 @@ func (h *handler) UserRegister(ctx fiber.Ctx) error {
 	}
 
 	if err := h.userUseCase.Register(ctx, req.Username, req.Password); err != nil {
-		s, err := response.ErrorUseCase(err)
+		s, err := h.ErrorUseCase(err)
 		return response.ResponseFailed(ctx, s, err)
 	}
 

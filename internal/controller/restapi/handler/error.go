@@ -1,4 +1,4 @@
-package response
+package handler
 
 import (
 	"errors"
@@ -7,7 +7,7 @@ import (
 	"github.com/nujabuz/ochat/internal/entity"
 )
 
-func ErrorUseCase(err error) (int, error) {
+func (h *handler) ErrorUseCase(err error) (int, error) {
 	if errors.Is(err, entity.ErrInvalidPassword) || errors.Is(err, entity.ErrInvalidUsername) {
 		return fiber.StatusUnprocessableEntity, fiber.ErrUnprocessableEntity
 	}
@@ -23,6 +23,8 @@ func ErrorUseCase(err error) (int, error) {
 	if errors.Is(err, entity.ErrUserAlreadyExists) {
 		return fiber.StatusConflict, fiber.ErrConflict
 	}
+
+	h.log.Error("%v", err)
 
 	return fiber.StatusInternalServerError, fiber.ErrInternalServerError
 }
