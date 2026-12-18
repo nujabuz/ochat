@@ -1,4 +1,4 @@
-// Package messsage
+// Package message
 package message
 
 import (

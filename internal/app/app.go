@@ -10,7 +10,9 @@ import (
 	"github.com/nujabuz/ochat/config"
 	"github.com/nujabuz/ochat/internal/controller/restapi"
 	"github.com/nujabuz/ochat/internal/controller/websocket"
+	messagerepository "github.com/nujabuz/ochat/internal/repository/message"
 	userrepository "github.com/nujabuz/ochat/internal/repository/user"
+	messageusecase "github.com/nujabuz/ochat/internal/usecase/message"
 	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
@@ -43,8 +45,10 @@ func Run(cfg *config.Config) {
 	jwtManager := jwt.New(cfg.App.Name, cfg.JWT.Secret, cfg.JWT.Duration)
 
 	userRepository := userrepository.NewUserRepository(db.DB)
+	msgRepository := messagerepository.NewMessageRepository(db.DB)
 
 	userUseCase := userusecase.NewUserUseCase(userRepository, jwtManager)
+	msgUseCase := messageusecase.NewMessageUseCase(msgRepository)
 
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),
@@ -54,7 +58,7 @@ func Run(cfg *config.Config) {
 	)
 
 	restapi.NewRouter(log, httpServer.App, userUseCase)
-	websocket.NewHub(log, httpServer.App)
+	websocket.NewHub(log, httpServer.App, msgUseCase)
 
 	httpServer.Start()
 

@@ -4,10 +4,11 @@ package websocket
 import (
 	ws "github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
+	"github.com/nujabuz/ochat/internal/usecase"
 	"github.com/nujabuz/ochat/pkg/logger"
 )
 
-func NewHub(log logger.Interface, app *fiber.App) {
+func NewHub(log logger.Interface, app *fiber.App, msgUseCase usecase.Message) {
 	wsGroup := app.Group("/ws", func(ctx fiber.Ctx) error {
 		if ws.IsWebSocketUpgrade(ctx) {
 			ctx.Locals("allowed", true)
