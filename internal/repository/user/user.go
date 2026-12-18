@@ -49,7 +49,11 @@ func (repo *userRepository) GetByID(ctx context.Context, id int64) (*entity.User
 	row := repo.db.QueryRow(query, id)
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+
+	if err != nil {
 		return nil, err
 	}
 
@@ -64,7 +68,11 @@ func (repo *userRepository) GetByUsername(ctx context.Context, username string) 
 	row := repo.db.QueryRow(query, username)
 	err := row.Scan(&user.ID, &user.Username, &user.Password, &user.CreatedAt)
 
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+
+	if err != nil {
 		return nil, err
 	}
 
