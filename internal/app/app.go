@@ -58,7 +58,7 @@ func Run(cfg *config.Config) {
 	)
 
 	restapi.NewRouter(log, httpServer.App, userUseCase)
-	websocket.NewHub(log, httpServer.App, msgUseCase)
+	websocket.NewHub(log, httpServer.App, jwtManager, msgUseCase)
 
 	httpServer.Start()
 
