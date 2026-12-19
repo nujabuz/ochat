@@ -18,7 +18,7 @@ func NewMessageUseCase(repo repository.Message) usecase.Message {
 	return &messageUseCase{repo: repo}
 }
 
-func (uc *messageUseCase) Store(ctx context.Context, roomID int64, senderID int64, msg string) error {
+func (uc *messageUseCase) Store(ctx context.Context, roomID int64, senderID int64, msg string) (entity.Message, error) {
 	message := entity.Message{
 		RoomID:    roomID,
 		SenderID:  senderID,
@@ -28,10 +28,10 @@ func (uc *messageUseCase) Store(ctx context.Context, roomID int64, senderID int6
 	}
 
 	if err := uc.repo.Store(ctx, &message); err != nil {
-		return err
+		return entity.Message{}, err
 	}
 
-	return nil
+	return message, nil
 }
 
 func (uc *messageUseCase) GetByRoomID(ctx context.Context, roomID int64) ([]entity.Message, error) {

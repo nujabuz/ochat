@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WS Room Viewer</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 640px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      #status {
+        font-size: 0.85rem;
+        color: #666;
+        margin: 0.5rem 0;
+      }
+      #log {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        height: 60vh;
+        overflow-y: auto;
+        padding: 0.5rem;
+      }
+      .msg {
+        padding: 0.4rem 0.6rem;
+        margin: 0.3rem 0;
+        background: #f2f2f2;
+        border-radius: 6px;
+      }
+      .meta {
+        font-size: 0.75rem;
+        color: #777;
+      }
+      #sf {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      #text {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="f">
+      <input id="room" placeholder="room ID" required />
+      <button id="btn">Connect</button>
+    </form>
+    <div id="status">Belum terhubung</div>
+    <div id="log"></div>
+    <form id="sf">
+      <input
+        id="text"
+        placeholder="Tulis pesan..."
+        autocomplete="off"
+        disabled
+      />
+      <button id="send" disabled>Kirim</button>
+    </form>
+
+    <script>
+      const log = document.getElementById("log");
+      const status = document.getElementById("status");
+      let ws;
+
+      // ?room=abc di URL langsung mengisi room ID
+      document.getElementById("room").value =
+        new URLSearchParams(location.search).get("room") || "";
+
+      const btn = document.getElementById("btn");
+      const text = document.getElementById("text");
+      const setSend = (on) => {
+        text.disabled = !on;
+        document.getElementById("send").disabled = !on;
+      };
+
+      document.getElementById("sf").onsubmit = (e) => {
+        e.preventDefault();
+        const message = text.value.trim();
+        if (!message || !ws || ws.readyState !== WebSocket.OPEN) return;
+        // sender_id & room_id sebaiknya diisi server, jadi client hanya kirim message
+        ws.send(message);
+        text.value = "";
+      };
+
+      function connect(room) {
+        btn.disabled = true; // cegah klik ganda saat proses connecting
+        ws = new WebSocket(
+          `ws://192.168.1.8:8888/ws/${encodeURIComponent(room)}`,
+        );
+        ws.onopen = () => {
+          status.textContent = `Terhubung ke room ${room}`;
+          btn.textContent = "Disconnect";
+          setSend(true);
+          btn.disabled = false;
+        };
+        ws.onclose = (ev) => {
+          const normal = ev.code === 1000; // 1000 = ditutup normal (disconnect manual / server close biasa)
+          status.textContent = normal
+            ? "Terputus"
+            : `Terputus tidak normal (kode ${ev.code})`;
+          btn.textContent = normal ? "Connect" : "Reconnect";
+          setSend(false);
+          btn.disabled = false;
+        };
+        ws.onmessage = (ev) => {
+          let data;
+          console.log("ws raw:", ev.data);
+          try {
+            data = JSON.parse(ev.data);
+          } catch {
+            data = { message: ev.data };
+          } // non-JSON tetap ditampilkan apa adanya
+          [].concat(data).reverse().forEach(render); // terima objek tunggal atau array
+        };
+      }
+
+      document.getElementById("f").onsubmit = (e) => {
+        e.preventDefault();
+        if (ws && ws.readyState === WebSocket.OPEN)
+          ws.close(1000); // disconnect manual
+        else connect(document.getElementById("room").value.trim());
+      };
+
+      // auto-connect kalau ?room= ada di URL
+      const initial = document.getElementById("room").value;
+      if (initial) connect(initial);
+
+      // format: {id, room_id, sender_id, message, created_at, is_updated}
+      function render(m) {
+        const el = document.createElement("div");
+        el.className = "msg";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent =
+          m.id === undefined
+            ? "(bukan JSON / format lain)"
+            : `#${m.id} · user ${m.sender_id} · ${new Date(m.created_at).toLocaleString()}` +
+              (m.is_updated ? " · (edited)" : "");
+        const body = document.createElement("div");
+        body.textContent = m.message; // textContent, bukan innerHTML, biar aman dari XSS
+        el.append(meta, body);
+        log.append(el);
+        log.scrollTop = log.scrollHeight;
+      }
+    </script>
+  </body>
+</html>

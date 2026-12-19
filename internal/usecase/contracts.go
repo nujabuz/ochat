@@ -15,6 +15,6 @@ type User interface {
 }
 
 type Message interface {
-	Store(ctx context.Context, roomID int64, senderID int64, msg string) error
+	Store(ctx context.Context, roomID int64, senderID int64, msg string) (entity.Message, error)
 	GetByRoomID(ctx context.Context, roomID int64) ([]entity.Message, error)
 }

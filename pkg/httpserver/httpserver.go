@@ -45,6 +45,7 @@ func New(log logger.Interface, opts ...Option) *Server {
 	log.Debug("httpserver - New - s.name = %s", s.name)
 	log.Debug("httpserver - New - s.host = %s", s.host)
 	log.Debug("httpserver - New - s.port = %s", s.port)
+	log.Debug("httpserver - New - address = %s", net.JoinHostPort(s.host, s.port))
 	log.Debug("httpserver - New - s.timeout = %d", s.timeout)
 
 	app := fiber.New(fiber.Config{
