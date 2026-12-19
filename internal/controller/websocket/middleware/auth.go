@@ -2,6 +2,8 @@
 package middleware
 
 import (
+	"strconv"
+
 	ws "github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 	"github.com/nujabuz/ochat/pkg/jwt"
@@ -15,7 +17,12 @@ func Auth(jwt jwt.Interface) func(fiber.Ctx) error {
 
 		token := ctx.Query("token")
 
-		userID, err := jwt.ParseToken(token)
+		sub, err := jwt.ParseToken(token)
+		if err != nil {
+			return fiber.ErrUnauthorized
+		}
+
+		userID, err := strconv.ParseInt(sub, 10, 64)
 		if err != nil {
 			return fiber.ErrUnauthorized
 		}
