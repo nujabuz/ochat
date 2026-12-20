@@ -8,7 +8,6 @@ import (
 	ws "github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
 	"github.com/nujabuz/ochat/internal/controller/websocket/middleware"
-	"github.com/nujabuz/ochat/internal/usecase"
 	"github.com/nujabuz/ochat/pkg/jwt"
 	"github.com/nujabuz/ochat/pkg/logger"
 )
@@ -18,7 +17,7 @@ type clients struct {
 	conn map[int64]*ws.Conn
 }
 
-func NewHub(log logger.Interface, app *fiber.App, jwt jwt.Interface, msgUseCase usecase.Message) {
+func NewHub(log logger.Interface, app *fiber.App, jwt jwt.Interface) {
 	c := &clients{
 		conn: make(map[int64]*ws.Conn),
 	}

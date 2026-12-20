@@ -14,7 +14,10 @@ type User interface {
 	GetByUsername(ctx context.Context, username string) (*entity.User, error)
 }
 
-type Message interface {
-	Store(ctx context.Context, msg *entity.Message) error
-	GetByRoomID(ctx context.Context, roomID int64) ([]entity.Message, error)
+type Channel interface {
+	Store(ctx context.Context, channel *entity.Channel) error
+	Delete(ctx context.Context, id int64) error
+	GetByID(ctx context.Context, id int64) (*entity.Channel, error)
+	GetByOwnerID(ctx context.Context, ownerID int64) (*entity.Channel, error)
+	GetMembers(ctx context.Context) ([]entity.User, error)
 }
