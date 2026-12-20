@@ -3,6 +3,7 @@ package websocket
 
 import (
 	"fmt"
+	"sync"
 
 	ws "github.com/gofiber/contrib/v3/websocket"
 	"github.com/gofiber/fiber/v3"
@@ -13,6 +14,7 @@ import (
 )
 
 type clients struct {
+	mu   sync.RWMutex
 	conn map[int64]*ws.Conn
 }
 
