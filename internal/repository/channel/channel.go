@@ -20,7 +20,7 @@ func NewChannelRepository(db *sql.DB) repository.Channel {
 }
 
 func (repo *channelRepository) Store(ctx context.Context, channel *entity.Channel) error {
-	queryChannels := "INSERT INTO channels (owner_id, name, created_at) VALUES ($1, $2, $3) RETURNING id, owner_id"
+	queryChannels := "INSERT INTO channels (owner_id, name, created_at) VALUES ($1, $2, $3) RETURNING id, owner_id, created_at"
 	queryChannelMembers := "INSERT INTO channel_members (channel_id, user_id, joined_at) VALUES ($1, $2, $3)"
 
 	tx, err := repo.db.BeginTx(ctx, &sql.TxOptions{})
@@ -32,15 +32,14 @@ func (repo *channelRepository) Store(ctx context.Context, channel *entity.Channe
 	var (
 		channelID int64
 		ownerID   int64
-		joinedAt  time.Time
+		CreatedAt time.Time
 	)
 
 	if err := tx.QueryRowContext(ctx, queryChannels, channel.OwnerID, channel.Name, channel.CreatedAt).Scan(channelID, ownerID); err != nil {
 		return fmt.Errorf("channel repository - Store - QueryRow.queryChannels: %w", err)
 	}
 
-	joinedAt = time.Now()
-	if _, err := tx.ExecContext(ctx, queryChannelMembers, channelID, ownerID, joinedAt); err != nil {
+	if _, err := tx.ExecContext(ctx, queryChannelMembers, channelID, ownerID, CreatedAt); err != nil {
 		return fmt.Errorf("channel repository - Store - Exec.queryChannelMembers: %w", err)
 	}
 
@@ -109,7 +108,6 @@ func (repo *channelRepository) GetByOwnerID(ctx context.Context, ownerID int64) 
 	defer func() { _ = rows.Close() }()
 
 	channels := []entity.Channel{}
-
 	for rows.Next() {
 		channel := entity.Channel{}
 
