@@ -10,10 +10,16 @@ import (
 	"github.com/nujabuz/ochat/pkg/logger"
 )
 
-func NewRouter(log logger.Interface, app *fiber.App, jwt jwt.Interface, userUseCase usecase.User) {
+func NewRouter(
+	log logger.Interface,
+	app *fiber.App,
+	jwt jwt.Interface,
+	userUseCase usecase.User,
+	channelUseCase usecase.Channel,
+) {
 	apiGroup := app.Group("/api")
 
-	h := handler.NewHandler(log, userUseCase)
+	h := handler.NewHandler(log, userUseCase, channelUseCase)
 
 	authGroup := apiGroup.Group("/auth")
 	authGroup.Post("/login", h.UserLogin)
@@ -21,8 +27,7 @@ func NewRouter(log logger.Interface, app *fiber.App, jwt jwt.Interface, userUseC
 
 	protected := apiGroup.Use(middleware.Auth(jwt))
 
-	channelGroup := protected.Group("/channel")
-	channelGroup.Get("/:name", func(ctx fiber.Ctx) error {
-		return ctx.SendString(ctx.Params("name"))
-	})
+	channelGroup := protected.Group("/channels")
+	channelGroup.Post("", h.ChannelCreate)
+	channelGroup.Get("", h.ChannelGet)
 }

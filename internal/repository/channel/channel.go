@@ -33,14 +33,14 @@ func (repo *channelRepository) Store(ctx context.Context, channel *entity.Channe
 	var (
 		channelID int64
 		ownerID   int64
-		CreatedAt time.Time
+		createdAt time.Time
 	)
 
-	if err := tx.QueryRowContext(ctx, queryChannels, channel.OwnerID, channel.Name, channel.CreatedAt).Scan(channelID, ownerID); err != nil {
+	if err := tx.QueryRowContext(ctx, queryChannels, channel.OwnerID, channel.Name, channel.CreatedAt).Scan(&channelID, &ownerID, &createdAt); err != nil {
 		return fmt.Errorf("channel repository - Store - QueryRow.queryChannels: %w", err)
 	}
 
-	if _, err := tx.ExecContext(ctx, queryChannelMembers, channelID, ownerID, CreatedAt); err != nil {
+	if _, err := tx.ExecContext(ctx, queryChannelMembers, channelID, ownerID, createdAt); err != nil {
 		return fmt.Errorf("channel repository - Store - Exec.queryChannelMembers: %w", err)
 	}
 

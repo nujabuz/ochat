@@ -2,6 +2,7 @@
 package middleware
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
@@ -23,7 +24,12 @@ func Auth(jwt jwt.Interface) func(fiber.Ctx) error {
 			return response.ResponseFailed(ctx, fiber.StatusUnauthorized, "invalid authorization header format")
 		}
 
-		userID, err := jwt.ParseToken(parts[1])
+		userIDString, err := jwt.ParseToken(parts[1])
+		if err != nil {
+			return response.ResponseFailed(ctx, fiber.StatusUnauthorized, "invalid token")
+		}
+
+		userID, err := strconv.ParseInt(userIDString, 10, 64)
 		if err != nil {
 			return response.ResponseFailed(ctx, fiber.StatusUnauthorized, "invalid token")
 		}

@@ -11,13 +11,15 @@ type handler struct {
 	log      logger.Interface
 	validate *validator.Validate
 
-	userUseCase usecase.User
+	userUseCase    usecase.User
+	channelUseCase usecase.Channel
 }
 
-func NewHandler(log logger.Interface, userUseCase usecase.User) *handler {
+func NewHandler(log logger.Interface, userUseCase usecase.User, channelUseCase usecase.Channel) *handler {
 	return &handler{
-		log:         log,
-		validate:    validator.New(validator.WithRequiredStructEnabled()),
-		userUseCase: userUseCase,
+		log:            log,
+		validate:       validator.New(validator.WithRequiredStructEnabled()),
+		userUseCase:    userUseCase,
+		channelUseCase: channelUseCase,
 	}
 }

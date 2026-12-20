@@ -8,6 +8,7 @@ import (
 )
 
 func (h *handler) ErrorUseCase(err error) (int, error) {
+	// Users Error
 	if errors.Is(err, entity.ErrInvalidPassword) || errors.Is(err, entity.ErrInvalidUsername) {
 		return fiber.StatusUnprocessableEntity, fiber.ErrUnprocessableEntity
 	}
@@ -21,6 +22,10 @@ func (h *handler) ErrorUseCase(err error) (int, error) {
 	}
 
 	if errors.Is(err, entity.ErrUserAlreadyExists) {
+		return fiber.StatusConflict, fiber.ErrConflict
+	}
+
+	if errors.Is(err, entity.ErrChannelAlreadyExists) {
 		return fiber.StatusConflict, fiber.ErrConflict
 	}
 
