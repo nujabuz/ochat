@@ -4,6 +4,7 @@ package channel
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -82,7 +83,10 @@ func (repo *channelRepository) GetByName(ctx context.Context, name string) (*ent
 	channel := entity.Channel{}
 
 	if err := tx.QueryRowContext(ctx, query, name).Scan(&channel.ID, &channel.OwnerID, &channel.Name, &channel.CreatedAt); err != nil {
-		return nil, fmt.Errorf("channels repository - GetByName - ExecContext: %w", err)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("channels repository - GetByName - QueryRowContext: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {
