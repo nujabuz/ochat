@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS channels (
   name CHAR(50) NOT NULL UNIQUE,
   created_at TIMESTAMPTZ NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_channels_name ON channels (name);
 
 
 CREATE TABLE IF NOT EXISTS channel_members (
