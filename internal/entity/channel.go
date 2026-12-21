@@ -14,3 +14,11 @@ type ChannelMember struct {
 	Username string
 	JoinedAt time.Time
 }
+
+type ChannelMessage struct {
+	ID        int64
+	ChannelID int64
+	SenderID  int64
+	Content   string
+	CreatedAt time.Time
+}
