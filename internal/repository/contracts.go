@@ -20,5 +20,18 @@ type Channel interface {
 	GetByName(ctx context.Context, name string) (*entity.Channel, error)
 	GetByID(ctx context.Context, id int64) (*entity.Channel, error)
 	GetByOwnerID(ctx context.Context, ownerID int64) ([]entity.Channel, error)
-	GetMembers(ctx context.Context, id int64) ([]entity.ChannelMember, error)
+}
+
+type Member interface {
+	Store(ctx context.Context, member *entity.Member) error
+	Delete(ctx context.Context, id int64) error
+	GetByUserID(ctx context.Context, userID int64) error
+	GetByChannelID(ctx context.Context, channelID int64) error
+}
+
+type Message interface {
+	Store(ctx context.Context, message *entity.Message) error
+	Delete(ctx context.Context, id int64) error
+	GetByID(ctx context.Context, id int64) error
+	GetByChannelID(ctx context.Context, channelID int64) ([]entity.Message, error)
 }
