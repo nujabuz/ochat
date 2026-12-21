@@ -32,6 +32,10 @@ func (repo *memberRepository) Store(ctx context.Context, member *entity.Member) 
 		return fmt.Errorf("member repository - Store - Exec: %w", err)
 	}
 
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("member repository - Store - Commit: %w", err)
+	}
+
 	return nil
 }
 
@@ -46,6 +50,10 @@ func (repo *memberRepository) Delete(ctx context.Context, id int64) error {
 
 	if _, err := tx.ExecContext(ctx, query, id); err != nil {
 		return fmt.Errorf("member repository - Delete - Exec: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("member repository - Delete - Commit: %w", err)
 	}
 
 	return nil
@@ -68,6 +76,10 @@ func (repo *memberRepository) GetByUserID(ctx context.Context, id int64) (*entit
 		}
 
 		return nil, fmt.Errorf("member repository - GetByUserID - QueryRow: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("member repository - GetByUserID - Commit: %w", err)
 	}
 
 	return &member, nil
@@ -102,6 +114,10 @@ func (repo *memberRepository) GetByChannelID(ctx context.Context, channelID int6
 
 	if err := rows.Err(); err != nil {
 		return []entity.Member{}, fmt.Errorf("member repository - GetByChannelID - rows.Err: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("member repository - GetByChannelID - Commit: %w", err)
 	}
 
 	return members, nil
