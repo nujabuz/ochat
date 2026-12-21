@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS channels (
   created_at TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_channels_name ON channels (name);
-
+CREATE INDEX IF NOT EXISTS idx_channels_owner_id ON channels (owner_id);
 
 CREATE TABLE IF NOT EXISTS channel_members (
   channel_id BIGINT NOT NULL REFERENCES channels(id) ON DELETE CASCADE,

@@ -86,11 +86,8 @@ func (uc *channelUseCase) GetByOwnerID(ctx context.Context, ownerID int64) ([]en
 	return channels, nil
 }
 
-func (uc *channelUseCase) GetMembers(ctx context.Context, id int64) ([]entity.ChannelMember, error) {
-	members, err := uc.repo.GetMembers(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-
-	return members, nil
+func (uc *channelUseCase) GetMembers(ctx context.Context, id int64) ([]entity.Member, error) {
+	return nil, nil
 }
+
+func (uc *channelUseCase) GetMessages(ctx context.Context, id int64) ([]entity.Message, error)

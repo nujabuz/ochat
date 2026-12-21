@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/nujabuz/ochat/internal/entity"
 	"github.com/nujabuz/ochat/internal/repository"
@@ -21,8 +20,7 @@ func NewChannelRepository(db *sql.DB) repository.Channel {
 }
 
 func (repo *channelRepository) Store(ctx context.Context, channel *entity.Channel) error {
-	queryChannels := "INSERT INTO channels (owner_id, name, created_at) VALUES ($1, $2, $3) RETURNING id, owner_id, created_at"
-	queryChannelMembers := "INSERT INTO channel_members (channel_id, user_id, joined_at) VALUES ($1, $2, $3)"
+	query := "INSERT INTO channels (owner_id, name, created_at) VALUES ($1, $2, $3) RETURNING id, owner_id, created_at"
 
 	tx, err := repo.db.BeginTx(ctx, &sql.TxOptions{})
 	if err != nil {
@@ -30,18 +28,8 @@ func (repo *channelRepository) Store(ctx context.Context, channel *entity.Channe
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var (
-		channelID int64
-		ownerID   int64
-		createdAt time.Time
-	)
-
-	if err := tx.QueryRowContext(ctx, queryChannels, channel.OwnerID, channel.Name, channel.CreatedAt).Scan(&channelID, &ownerID, &createdAt); err != nil {
-		return fmt.Errorf("channel repository - Store - QueryRow.queryChannels: %w", err)
-	}
-
-	if _, err := tx.ExecContext(ctx, queryChannelMembers, channelID, ownerID, createdAt); err != nil {
-		return fmt.Errorf("channel repository - Store - Exec.queryChannelMembers: %w", err)
+	if _, err := tx.ExecContext(ctx, query, channel.OwnerID, channel.Name, channel.CreatedAt); err != nil {
+		return fmt.Errorf("channel repository - Store - Exec: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -156,42 +144,4 @@ func (repo *channelRepository) GetByOwnerID(ctx context.Context, ownerID int64) 
 	}
 
 	return channels, nil
-}
-
-func (repo *channelRepository) GetMembers(ctx context.Context, id int64) ([]entity.ChannelMember, error) {
-	query := "SELECT m.user_id, u.username, m.joined_at FROM channel_members AS m JOIN users as u ON u.id = m.user_id WHERE channel_id = $1"
-
-	tx, err := repo.db.BeginTx(ctx, &sql.TxOptions{})
-	if err != nil {
-		return nil, fmt.Errorf("channels repository - GetMembers - BeginTx: %w", err)
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	rows, err := tx.QueryContext(ctx, query, id)
-	if err != nil {
-		return nil, fmt.Errorf("channels repository - GetMembers - QueryContext: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-
-	members := []entity.ChannelMember{}
-
-	for rows.Next() {
-		channel := entity.ChannelMember{}
-
-		if err := rows.Scan(&channel.UserID, &channel.Username, &channel.JoinedAt); err != nil {
-			return nil, fmt.Errorf("channels repository - GetMembers - rows.Scan: %w", err)
-		}
-
-		members = append(members, channel)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("channels repository - GetMembers - rows.Err: %w", err)
-	}
-
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("channels repository - GetMembers - Commit: %w", err)
-	}
-
-	return members, nil
 }
