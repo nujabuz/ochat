@@ -20,4 +20,5 @@ type Channel interface {
 	GetByName(ctx context.Context, name string) (*entity.Channel, error)
 	GetByOwnerID(ctx context.Context, ownerID int64) ([]entity.Channel, error)
 	GetMembers(ctx context.Context, id int64) ([]entity.ChannelMember, error)
+	GetMessages(ctx context.Context, id int64) ([]entity.ChannelMessage, error)
 }
