@@ -16,7 +16,7 @@ type User interface {
 
 type Channel interface {
 	Store(ctx context.Context, OwnerID int64, name string) error
-	Delete(ctx context.Context, id int64) error
+	Delete(ctx context.Context, id int64, ownerID int64) error
 	GetByName(ctx context.Context, name string) (*entity.Channel, error)
 	GetByOwnerID(ctx context.Context, ownerID int64) ([]entity.Channel, error)
 	GetMembers(ctx context.Context, id int64) ([]entity.ChannelMember, error)

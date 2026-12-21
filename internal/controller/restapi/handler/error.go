@@ -25,8 +25,9 @@ func (h *handler) ErrorUseCase(err error) (int, error) {
 		return fiber.StatusConflict, fiber.ErrConflict
 	}
 
-	if errors.Is(err, entity.ErrChannelAlreadyExists) {
-		return fiber.StatusConflict, fiber.ErrConflict
+	// Channel Error
+	if errors.Is(err, entity.ErrChannelNotFound) {
+		return fiber.StatusNotFound, fiber.ErrNotFound
 	}
 
 	h.log.Error("%v", err)

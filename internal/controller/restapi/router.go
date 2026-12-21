@@ -30,4 +30,6 @@ func NewRouter(
 	channelGroup := protected.Group("/channels")
 	channelGroup.Post("", h.ChannelCreate)
 	channelGroup.Get("", h.ChannelGet)
+	channelGroup.Delete("", h.ChannelDelete)
+	channelGroup.Get("/:name", h.ChannelGetByName)
 }

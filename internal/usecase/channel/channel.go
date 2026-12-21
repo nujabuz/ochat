@@ -43,8 +43,21 @@ func (uc *channelUseCase) Store(ctx context.Context, ownerID int64, name string)
 	return nil
 }
 
-func (uc *channelUseCase) Delete(ctx context.Context, id int64) error {
-	if err := uc.repo.Delete(ctx, id); err != nil {
+func (uc *channelUseCase) Delete(ctx context.Context, id int64, ownerID int64) error {
+	existing, err := uc.repo.GetByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if existing == nil {
+		return entity.ErrChannelNotFound
+	}
+
+	if existing.OwnerID != ownerID {
+		return entity.ErrChannelNotFound
+	}
+
+	if err := uc.repo.Delete(ctx, existing.ID); err != nil {
 		return err
 	}
 
@@ -55,6 +68,10 @@ func (uc *channelUseCase) GetByName(ctx context.Context, name string) (*entity.C
 	c, err := uc.repo.GetByName(ctx, name)
 	if err != nil {
 		return nil, err
+	}
+
+	if c == nil {
+		return nil, entity.ErrChannelNotFound
 	}
 
 	return c, nil

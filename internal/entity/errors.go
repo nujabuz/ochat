@@ -11,6 +11,7 @@ var (
 
 	// Channel errors
 	ErrChannelAlreadyExists = errors.New("channel already exists")
+	ErrChannelNotFound      = errors.New("channel not found")
 
 	// Common Errors
 	ErrUnauthorized = errors.New("unauthorized")

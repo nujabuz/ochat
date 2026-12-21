@@ -96,6 +96,31 @@ func (repo *channelRepository) GetByName(ctx context.Context, name string) (*ent
 	return &channel, nil
 }
 
+func (repo *channelRepository) GetByID(ctx context.Context, id int64) (*entity.Channel, error) {
+	query := "SELECT id, owner_id, name, created_at FROM channels WHERE id = $1"
+
+	tx, err := repo.db.BeginTx(ctx, &sql.TxOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("channels repository - GetByID - BeginTx: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	channel := entity.Channel{}
+
+	if err := tx.QueryRowContext(ctx, query, id).Scan(&channel.ID, &channel.OwnerID, &channel.Name, &channel.CreatedAt); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("channels repository - GetByID - QueryRowContext: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("channels repository - GetByID - Commit: %w", err)
+	}
+
+	return &channel, nil
+}
+
 func (repo *channelRepository) GetByOwnerID(ctx context.Context, ownerID int64) ([]entity.Channel, error) {
 	query := "SELECT id, owner_id, name, created_at FROM channels WHERE owner_id = $1"
 
