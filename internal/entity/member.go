@@ -3,7 +3,7 @@ package entity
 import "time"
 
 type Member struct {
-	UserID   int64
-	Username string
-	JoinedAt time.Time
+	ChannelID int64
+	UserID    int64
+	JoinedAt  time.Time
 }

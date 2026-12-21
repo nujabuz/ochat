@@ -25,8 +25,8 @@ type Channel interface {
 type Member interface {
 	Store(ctx context.Context, member *entity.Member) error
 	Delete(ctx context.Context, id int64) error
-	GetByUserID(ctx context.Context, userID int64) error
-	GetByChannelID(ctx context.Context, channelID int64) error
+	GetByUserID(ctx context.Context, userID int64) (*entity.Member, error)
+	GetByChannelID(ctx context.Context, channelID int64) ([]entity.Member, error)
 }
 
 type Message interface {
