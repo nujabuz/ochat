@@ -5,7 +5,7 @@ import "github.com/gofiber/fiber/v3"
 type Response struct {
 	Success bool      `json:"success"`
 	Data    any       `json:"data,omitempty"`
-	Error   httpError `json:"error,omitempty"`
+	Error   httpError `json:"error,omitzero"`
 }
 
 func New(ctx fiber.Ctx, status int, data any) error {
