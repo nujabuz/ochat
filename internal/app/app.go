@@ -8,6 +8,7 @@ import (
 	"syscall"
 
 	"github.com/nujabuz/ochat/config"
+	"github.com/nujabuz/ochat/internal/controller/restapi"
 	userrepository "github.com/nujabuz/ochat/internal/repository/persistent/user"
 	authusecase "github.com/nujabuz/ochat/internal/usecase/auth"
 	"github.com/nujabuz/ochat/pkg/database"
@@ -50,6 +51,8 @@ func Run(cfg *config.Config) {
 		httpserver.SetPort(cfg.HTTPServer.Port),
 		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
+
+	restapi.New(httpServer.App, authUseCase)
 
 	httpServer.Start()
 
