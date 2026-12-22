@@ -4,8 +4,10 @@ import "time"
 
 type Message struct {
 	ID        int64
-	ChannelID int64
+	ChatID    int64
 	SenderID  int64
-	Content   string
+	Body      string
+	IsUpdated bool
+	IsReaded  bool
 	CreatedAt time.Time
 }

@@ -8,12 +8,6 @@ import (
 	"syscall"
 
 	"github.com/nujabuz/ochat/config"
-	"github.com/nujabuz/ochat/internal/controller/restapi"
-	"github.com/nujabuz/ochat/internal/controller/websocket"
-	channelrepository "github.com/nujabuz/ochat/internal/repository/channel"
-	userrepository "github.com/nujabuz/ochat/internal/repository/user"
-	channelusecase "github.com/nujabuz/ochat/internal/usecase/channel"
-	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
 	"github.com/nujabuz/ochat/pkg/jwt"
@@ -44,21 +38,12 @@ func Run(cfg *config.Config) {
 
 	jwtManager := jwt.New(cfg.App.Name, cfg.JWT.Secret, cfg.JWT.Duration)
 
-	userRepository := userrepository.NewUserRepository(db.DB)
-	channelRepository := channelrepository.NewChannelRepository(db.DB)
-
-	userUseCase := userusecase.NewUserUseCase(userRepository, jwtManager)
-	channelUseCase := channelusecase.NewChannelUseCase(channelRepository)
-
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),
 		httpserver.SetHost(cfg.HTTPServer.Host),
 		httpserver.SetPort(cfg.HTTPServer.Port),
 		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
-
-	restapi.NewRouter(log, httpServer.App, jwtManager, userUseCase, channelUseCase)
-	websocket.NewHub(log, httpServer.App, jwtManager)
 
 	httpServer.Start()
 

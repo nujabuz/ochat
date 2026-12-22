@@ -7,18 +7,19 @@ import (
 	"github.com/nujabuz/ochat/internal/entity"
 )
 
-type User interface {
-	Login(ctx context.Context, username string, password string) (string, error)
-	Register(ctx context.Context, username string, password string) error
-	GetUserByUsername(ctx context.Context, username string) (*entity.User, error)
-	GetUserByID(ctx context.Context, id int64) (*entity.User, error)
+type Auth interface {
+	SignIn(ctx context.Context, username string, password string) (string, error)
+	SignUp(ctx context.Context, username string, password string) error
 }
 
-type Channel interface {
-	Store(ctx context.Context, OwnerID int64, name string) error
-	Delete(ctx context.Context, id int64, ownerID int64) error
-	GetByName(ctx context.Context, name string) (*entity.Channel, error)
-	GetByOwnerID(ctx context.Context, ownerID int64) ([]entity.Channel, error)
-	GetMembers(ctx context.Context, id int64) ([]entity.Member, error)
-	GetMessages(ctx context.Context, id int64) ([]entity.Message, error)
+type User interface {
+	Rename(ctx context.Context, userID int64, username string) error
+	ChangePassword(ctx context.Context, userID int64, prePassword, newPassword string) error
+	Search(ctx context.Context, username string) error
+}
+
+type Chat interface {
+	Open(ctx context.Context, userID int64, recipientID int64) (entity.Chat, error)
+	Delete(ctx context.Context, userID int64, chatID int64) error
+	Get(ctx context.Context, userID int64) ([]entity.Chat, error)
 }
