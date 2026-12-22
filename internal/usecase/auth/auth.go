@@ -50,7 +50,7 @@ func (uc *auth) SignUp(ctx context.Context, username string, password string) er
 	}
 
 	if existing != (entity.User{}) {
-		return fmt.Errorf("%w: username is already in use", entity.ErrNotFound)
+		return fmt.Errorf("%w: username is already in use", entity.ErrAlreadyExists)
 	}
 
 	hashPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
