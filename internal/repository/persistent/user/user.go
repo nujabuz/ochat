@@ -4,6 +4,7 @@ package user
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/nujabuz/ochat/internal/entity"
@@ -95,6 +96,10 @@ func (repo *userRepo) GetByUsername(ctx context.Context, username string) (entit
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return entity.User{}, nil
+		}
+
 		return entity.User{}, fmt.Errorf("user repo - GetByUsername - QueryRowContext: %w", err)
 	}
 
@@ -122,6 +127,10 @@ func (repo *userRepo) GetByID(ctx context.Context, id int64) (entity.User, error
 		&user.CreatedAt,
 		&user.UpdatedAt,
 	); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return entity.User{}, nil
+		}
+
 		return entity.User{}, fmt.Errorf("user repo - GetByID - QueryRowContext: %w", err)
 	}
 
