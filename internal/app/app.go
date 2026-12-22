@@ -8,6 +8,8 @@ import (
 	"syscall"
 
 	"github.com/nujabuz/ochat/config"
+	userrepository "github.com/nujabuz/ochat/internal/repository/persistent/user"
+	authusecase "github.com/nujabuz/ochat/internal/usecase/auth"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
 	"github.com/nujabuz/ochat/pkg/jwt"
@@ -37,6 +39,10 @@ func Run(cfg *config.Config) {
 	db.Connect()
 
 	jwtManager := jwt.New(cfg.App.Name, cfg.JWT.Secret, cfg.JWT.Duration)
+
+	userRepo := userrepository.New(db.DB)
+
+	authUseCase := authusecase.New(jwtManager, userRepo)
 
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),

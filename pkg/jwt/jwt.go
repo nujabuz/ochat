@@ -7,6 +7,7 @@ import (
 	"time"
 
 	jwtlib "github.com/golang-jwt/jwt/v5"
+	"github.com/nujabuz/ochat/internal/entity"
 )
 
 type Interface interface {
@@ -38,7 +39,7 @@ func (m *Manager) GenerateToken(userID int64) (string, error) {
 
 	signedToken, err := token.SignedString([]byte(m.secret))
 	if err != nil {
-		return "", fmt.Errorf("jwt - GenerateToken - token.SignedString: %w", err)
+		return "", fmt.Errorf("%w: failed when signing token", entity.ErrInternalServer)
 	}
 
 	return signedToken, nil
@@ -54,12 +55,12 @@ func (m *Manager) ParseToken(tokenString string) (string, error) {
 		jwtlib.WithValidMethods([]string{"HS256"}),
 	)
 	if err != nil {
-		return "", fmt.Errorf("jwt - ParseToken - jwtlib.Parse: %w", err)
+		return "", fmt.Errorf("%w: failed when parsing token", entity.ErrInvalidCredentials)
 	}
 
 	sub, err := token.Claims.GetSubject()
 	if err != nil {
-		return "", fmt.Errorf("jwt - ParseToken - token.Claims.GetSubject: %w", err)
+		return "", fmt.Errorf("%w: failed when parsing token", entity.ErrInvalidCredentials)
 	}
 
 	return sub, nil
