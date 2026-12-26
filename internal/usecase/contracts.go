@@ -15,7 +15,8 @@ type Auth interface {
 type User interface {
 	Rename(ctx context.Context, userID int64, username string) error
 	ChangePassword(ctx context.Context, userID int64, prePassword, newPassword string) error
-	Search(ctx context.Context, username string) error
+	Search(ctx context.Context, username string) (entity.User, error)
+	SearchID(ctx context.Context, id int64) (entity.User, error)
 }
 
 type Chat interface {

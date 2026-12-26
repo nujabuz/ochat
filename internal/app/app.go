@@ -11,6 +11,7 @@ import (
 	"github.com/nujabuz/ochat/internal/controller/restapi"
 	userrepository "github.com/nujabuz/ochat/internal/repository/persistent/user"
 	authusecase "github.com/nujabuz/ochat/internal/usecase/auth"
+	userusecase "github.com/nujabuz/ochat/internal/usecase/user"
 	"github.com/nujabuz/ochat/pkg/database"
 	"github.com/nujabuz/ochat/pkg/httpserver"
 	"github.com/nujabuz/ochat/pkg/jwt"
@@ -44,6 +45,7 @@ func Run(cfg *config.Config) {
 	userRepo := userrepository.New(db.DB)
 
 	authUseCase := authusecase.New(jwtManager, userRepo)
+	userUseCase := userusecase.New(userRepo)
 
 	httpServer := httpserver.New(log,
 		httpserver.SetAppName(cfg.App.Name),
@@ -52,7 +54,7 @@ func Run(cfg *config.Config) {
 		httpserver.SetTimeout(cfg.HTTPServer.ShutdownTimeout),
 	)
 
-	restapi.New(httpServer.App, authUseCase)
+	restapi.New(httpServer.App, jwtManager, authUseCase, userUseCase)
 
 	httpServer.Start()
 
